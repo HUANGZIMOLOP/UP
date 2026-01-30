@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量子矩阵 | 未来游戏科技</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00f3ff;
+            --secondary-color: #7700ff;
+            --accent-color: #ff00c8;
+            --dark-bg: #0a0a1a;
+            --darker-bg: #050510;
+            --text-color: #e0e0ff;
+            --card-bg: rgba(16, 16, 40, 0.8);
+            --glow: 0 0 15px var(--primary-color);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 120, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(119, 0, 255, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+        }
+
+        /* 语言切换 */
+        .language-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            display: flex;
+            gap: 10px;
+        }
+
+        .lang-btn {
+            padding: 8px 16px;
+            background: rgba(16, 16, 40, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: var(--text-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .lang-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .lang-btn.active {
+            background: var(--primary-color);
+            color: var(--dark-bg);
+            border-color: var(--primary-color);
+        }
+
+        /* 导航栏 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: rgba(5, 5, 16, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 2.2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 30px;
+        }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        nav a:hover::before {
+            width: 100%;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+        }
+
+        .active-nav {
+            color: var(--primary-color) !important;
+        }
+
+        .active-nav::before {
+            width: 100% !important;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            padding: 40px 5%;
+            min-height: calc(100vh - 80px);
+        }
+
+        .page {
+            display: none;
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 主页英雄区域 */
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0, 243, 255, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+            color: #b0b0ff;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 243, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 243, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 243, 255, 0.1);
+        }
+
+        /* 游戏特色 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 80px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+            box-shadow: var(--glow);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        /* 下载页面 */
+        .download-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .download-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .download-card h2 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .download-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .download-option {
+            background: rgba(10, 10, 26, 0.8);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .download-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+
+        .download-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(0, 243, 255, 0.05);
+            box-shadow: var(--glow);
+        }
+
+        .download-option i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        /* 配置页面 */
+        .config-section {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .config-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            margin-top: 40px;
+        }
+
+        /* 其他页面 */
+        .other-section {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* 页脚 */
+        footer {
+            background: rgba(5, 5, 16, 0.9);
+            padding: 40px 5%;
+            border-top: 1px solid rgba(0, 243, 255, 0.2);
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 243, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            color: var(--dark-bg);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(5, 5, 16, 0.95);
+                backdrop-filter: blur(10px);
+                display: none;
+            }
+            
+            nav.active ul {
+                display: flex;
+            }
+            
+            nav li {
+                margin: 0;
+                text-align: center;
+                padding: 15px 0;
+                border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+            }
+            
+            .menu-toggle {
+                display: block;
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .language-switcher {
+                top: 10px;
+                right: 10px;
+            }
+        }
+
+        /* 交互元素 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            box-shadow: 0 0 5px var(--primary-color);
+        }
+
+        .hologram-effect {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hologram-effect::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 243, 255, 0.1), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%) rotate(45deg); }
+            100% { transform: translateY(100%) rotate(45deg); }
+        }
+
+        .neon-text {
+            text-shadow: 0 0 5px var(--primary-color), 0 0 10px var(--primary-color);
+        }
+
+        /* 通知 */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card-bg);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 语言切换器 -->
+    <div class="language-switcher">
+        <button class="lang-btn active" id="langCn">中文</button>
+        <button class="lang-btn" id="langEn">English</button>
+    </div>
+
+    <!-- 主页面容器 -->
+    <div class="container" id="mainContainer">
+        <!-- 导航栏 -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <span data-i18n="logo">量子矩阵 | Quantum Matrix</span>
+            </div>
+            <nav id="mainNav">
+                <ul>
+                    <li><a href="#" class="active-nav" data-page="home" data-i18n="nav.home">首页 | Home</a></li>
+                    <li><a href="#" data-page="download" data-i18n="nav.download">下载游戏 | Download</a></li>
+                    <li><a href="#" data-page="config" data-i18n="nav.config">游戏配置 | Configuration</a></li>
+                    <li><a href="#" data-page="other" data-i18n="nav.other">其他 | More</a></li>
+                </ul>
+            </nav>
+            <div class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 首页 -->
+            <section id="home" class="page active">
+                <div class="hero">
+                    <h1 class="neon-text" data-i18n="home.title">进入量子矩阵 | Enter Quantum Matrix</h1>
+                    <p data-i18n="home.subtitle">体验前所未有的沉浸式游戏世界，探索未知的虚拟宇宙，挑战极限的操作体验。 | Experience an unprecedented immersive gaming world, explore unknown virtual universes, and challenge extreme operational experiences.</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" id="playNowBtn">
+                            <i class="fas fa-play-circle"></i> <span data-i18n="home.playNow">立即游玩 | Play Now</span>
+                        </button>
+                        <button class="btn btn-secondary" id="learnMoreBtn">
+                            <i class="fas fa-info-circle"></i> <span data-i18n="home.learnMore">了解更多 | Learn More</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.location.href='#download'; document.querySelector('nav a[data-page=\"download\"]').click();">
+                            <i class="fas fa-download"></i> <span data-i18n="home.download">下载游戏 | Download Game</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="features">
+                    <div class="feature-card hologram-effect">
+                        <div class="feature-icon">
+                            <i class="fas fa-vr-cardboard"></i>
+                        </div>
+                        <h3 data-i18n="home.feature1.title">沉浸式VR体验 | Immersive VR Experience</h3>
+                        <p data-i18n="home.feature1.desc">支持全系列VR设备，提供身临其境的虚拟现实游戏体验，感受真实的物理交互。 | Supports all VR device series, providing an immersive virtual reality gaming experience with realistic physical interaction.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3 data-i18n="home.feature2.title">智能AI敌人 | Intelligent AI Enemies</h3>
+                        <p data-i18n="home.feature2.desc">采用先进的神经网络算法，AI敌人会学习玩家的战术并调整策略，每次游戏都是全新挑战。 | Using advanced neural network algorithms, AI enemies learn player tactics and adjust strategies, making each game a new challenge.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-globe-americas"></i>
+                        </div>
+                        <h3 data-i18n="home.feature3.title">开放世界 | Open World</h3>
+                        <p data-i18n="home.feature3.desc">探索超过100平方公里的无缝开放世界，每个角落都隐藏着秘密和挑战。 | Explore over 100 square kilometers of seamless open world, with secrets and challenges hidden in every corner.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 下载页面 -->
+            <section id="download" class="page">
+                <div class="download-section">
+                    <h1 class="neon-text" data-i18n="download.title">下载游戏 | Download Game</h1>
+                    <p data-i18n="download.subtitle">选择适合您设备的版本进行下载，开始您的量子矩阵冒险之旅。 | Select the version suitable for your device to download and begin your Quantum Matrix adventure.</p>
+                    
+                    <div class="download-card">
+                        <h2 data-i18n="download.selectPlatform">选择平台 | Select Platform</h2>
+                        <div class="download-options">
+                            <div class="download-option" data-platform="windows">
+                                <i class="fab fa-windows"></i>
+                                <h3>Windows</h3>
+                                <p data-i18n="download.windows">版本 2.1.4 | 大小 30.2 GB | Version 2.1.4 | Size 30.2 GB</p>
+                            </div>
+                            <div class="download-option" data-platform="mac">
+                                <i class="fab fa-apple"></i>
+                                <h3>macOS</h3>
+                                <p data-i18n="download.mac">版本 2.1.3 | 大小 28.5 GB | Version 2.1.3 | Size 28.5 GB</p>
+                            </div>
+                            <div class="download-option" data-platform="linux">
+                                <i class="fab fa-linux"></i>
+                                <h3>Linux</h3>
+                                <p data-i18n="download.linux">版本 2.1.2 | 大小 29.1 GB | Version 2.1.2 | Size 29.1 GB</p>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="startDownloadBtn" style="width: 100%; max-width: 300px; margin-top: 20px;">
+                            <i class="fas fa-download"></i> <span data-i18n="download.button">开始下载 | Start Download</span>
+                        </button>
+                        
+                        <div class="system-requirements" style="background: rgba(10, 10, 26, 0.8); border-radius: 8px; padding: 25px; margin-top: 40px; text-align: left; border: 1px solid rgba(0, 243, 255, 0.2);">
+                            <h3 data-i18n="download.requirements" style="color: var(--primary-color); margin-bottom: 20px; text-align: center;">系统要求 | System Requirements</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                                <div>
+                                    <h4 data-i18n="download.minimum">最低配置 | Minimum</h4>
+                                    <p data-i18n="download.minOS">操作系统: Windows 10 64位 | OS: Windows 10 64-bit</p>
+                                    <p data-i18n="download.minCPU">处理器: Intel i5-6600K / AMD Ryzen 5 1400 | Processor: Intel i5-6600K / AMD Ryzen 5 1400</p>
+                                    <p data-i18n="download.minRAM">内存: 8 GB RAM | Memory: 8 GB RAM</p>
+                                </div>
+                                <div>
+                                    <h4 data-i18n="download.recommended">推荐配置 | Recommended</h4>
+                                    <p data-i18n="download.recOS">操作系统: Windows 11 64位 | OS: Windows 11 64-bit</p>
+                                    <p data-i18n="download.recCPU">处理器: Intel i7-10700K / AMD Ryzen 7 3700X | Processor: Intel i7-10700K / AMD Ryzen 7 3700X</p>
+                                    <p data-i18n="download.recRAM">内存: 16 GB RAM | Memory: 16 GB RAM</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 配置页面 -->
+            <section id="config" class="page">
+                <div class="config-section">
+                    <h1 class="neon-text" data-i18n="config.title">游戏配置 | Game Configuration</h1>
+                    <p data-i18n="config.subtitle">根据您的硬件调整游戏设置，以获得最佳游戏体验。 | Adjust game settings according to your hardware for the best gaming experience.</p>
+                    
+                    <div class="config-card">
+                        <div class="config-option" style="margin-bottom: 30px;">
+                            <h3><i class="fas fa-sliders-h"></i> <span data-i18n="config.graphics">图形质量 | Graphics Quality</span></h3>
+                            <div class="slider-container" style="display: flex; align-items: center; gap: 20px;">
+                                <span class="slider-value" id="graphicsValue" style="min-width: 40px; text-align: center; color: var(--primary-color); font-weight: 600;">高 | High</span>
+                                <input type="range" min="0" max="3" value="2" class="slider" id="graphicsSlider" style="flex: 1; -webkit-appearance: none; height: 10px; background: rgba(10, 10, 26, 0.8); border-radius: 5px; outline: none;">
+                                <span data-i18n="config.graphicsScale">低 中 高 超高 | Low Medium High Ultra</span>
+                            </div>
+                        </div>
+                        
+                        <div class="config-buttons" style="display: flex; justify-content: center; gap: 20px; margin-top: 40px;">
+                            <button class="btn btn-primary" id="saveConfigBtn">
+                                <i class="fas fa-save"></i> <span data-i18n="config.save">保存配置 | Save Configuration</span>
+                            </button>
+                            <button class="btn btn-secondary" id="resetConfigBtn">
+                                <i class="fas fa-undo"></i> <span data-i18n="config.reset">恢复默认 | Reset to Default</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 其他页面 -->
+            <section id="other" class="page">
+                <div class="other-section">
+                    <h1 class="neon-text" data-i18n="other.title">其他功能 | Other Features</h1>
+                    <p data-i18n="other.subtitle">探索量子矩阵的更多功能和内容。 | Explore more features and content of Quantum Matrix.</p>
+                    
+                    <div class="other-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 40px;">
+                        <div class="other-card" id="communityBtn" style="background: var(--card-bg); border-radius: 12px; padding: 30px; border: 1px solid rgba(0, 243, 255, 0.2); transition: var(--transition); cursor: pointer;">
+                            <i class="fas fa-users" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                            <h3 data-i18n="other.community" style="color: var(--primary-color); margin-bottom: 15px;">玩家社区 | Player Community</h3>
+                            <p data-i18n="other.communityDesc">加入全球玩家社区，分享游戏体验，组队冒险。 | Join the global player community, share gaming experiences, and team up for adventures.</p>
+                        </div>
+                        <div class="other-card" id="supportBtn" style="background: var(--card-bg); border-radius: 12px; padding: 30px; border: 1px solid rgba(0, 243, 255, 0.2); transition: var(--transition); cursor: pointer;">
+                            <i class="fas fa-headset" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                            <h3 data-i18n="other.support" style="color: var(--primary-color); margin-bottom: 15px;">技术支持 | Technical Support</h3>
+                            <p data-i18n="other.supportDesc">获取游戏帮助，报告问题，联系我们的客服团队。 | Get game help, report issues, and contact our customer service team.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 data-i18n="footer.about">量子矩阵 | Quantum Matrix</h3>
+                    <p data-i18n="footer.slogan">引领未来的游戏体验，创造无限可能的虚拟世界。 | Leading the future of gaming experiences, creating virtual worlds with infinite possibilities.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-discord"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-reddit"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3 data-i18n="footer.links">快速链接 | Quick Links</h3>
+                    <ul style="list-style: none;">
+                        <li><a href="#" data-page="home" style="color: #b0b0ff; text-decoration: none;" data-i18n="nav.home">首页 | Home</a></li>
+                        <li><a href="#" data-page="download" style="color: #b0b0ff; text-decoration: none;" data-i18n="nav.download">下载游戏 | Download</a></li>
+                        <li><a href="#" data-page="config" style="color: #b0b0ff; text-decoration: none;" data-i18n="nav.config">游戏配置 | Configuration</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3 data-i18n="footer.contact">联系我们 | Contact Us</h3>
+                    <p data-i18n="footer.email">邮箱: support@quantummatrix.com | Email: support@quantummatrix.com</p>
+                    <p data-i18n="footer.address">地址: 上海市浦东新区科技园 | Address: Technology Park, Pudong New Area, Shanghai</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p data-i18n="footer.copyright">&copy; 2023 量子矩阵游戏公司 版权所有 | 沪ICP备12345678号 | &copy; 2023 Quantum Matrix Gaming Company All Rights Reserved | Shanghai ICP No. 12345678</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 通知 -->
+    <div class="notification" id="notification">
+        <div id="notificationMessage">操作成功！ | Operation successful!</div>
+    </div>
+
+    <!-- 粒子背景 -->
+    <div class="particles" id="particlesContainer"></div>
+
+    <!-- 隐藏的下载跳转表单 -->
+    <form id="downloadRedirectForm" action="download.html" method="GET" style="display: none;">
+        <input type="hidden" name="platform" id="redirectPlatform" value="windows">
+    </form>
+
+    <script>
+        // 语言管理
+        let currentLanguage = 'cn'; // 默认中文
+        
+        // 双语文本数据
+        const translations = {
+            cn: {
+                // 导航
+                'logo': '量子矩阵',
+                'nav.home': '首页',
+                'nav.download': '下载游戏',
+                'nav.config': '游戏配置',
+                'nav.other': '其他',
+                
+                // 首页
+                'home.title': '进入量子矩阵',
+                'home.subtitle': '体验前所未有的沉浸式游戏世界，探索未知的虚拟宇宙，挑战极限的操作体验。',
+                'home.playNow': '立即游玩',
+                'home.learnMore': '了解更多',
+                'home.download': '下载游戏',
+                'home.feature1.title': '沉浸式VR体验',
+                'home.feature1.desc': '支持全系列VR设备，提供身临其境的虚拟现实游戏体验，感受真实的物理交互。',
+                'home.feature2.title': '智能AI敌人',
+                'home.feature2.desc': '采用先进的神经网络算法，AI敌人会学习玩家的战术并调整策略，每次游戏都是全新挑战。',
+                'home.feature3.title': '开放世界',
+                'home.feature3.desc': '探索超过100平方公里的无缝开放世界，每个角落都隐藏着秘密和挑战。',
+                
+                // 下载页面
+                'download.title': '下载游戏',
+                'download.subtitle': '选择适合您设备的版本进行下载，开始您的量子矩阵冒险之旅。',
+                'download.selectPlatform': '选择平台',
+                'download.windows': '版本 2.1.4 | 大小 30.2 GB',
+                'download.mac': '版本 2.1.3 | 大小 28.5 GB',
+                'download.linux': '版本 2.1.2 | 大小 29.1 GB',
+                'download.button': '开始下载',
+                'download.requirements': '系统要求',
+                'download.minimum': '最低配置',
+                'download.minOS': '操作系统: Windows 10 64位',
+                'download.minCPU': '处理器: Intel i5-6600K / AMD Ryzen 5 1400',
+                'download.minRAM': '内存: 8 GB RAM',
+                'download.recommended': '推荐配置',
+                'download.recOS': '操作系统: Windows 11 64位',
+                'download.recCPU': '处理器: Intel i7-10700K / AMD Ryzen 7 3700X',
+                'download.recRAM': '内存: 16 GB RAM',
+                
+                // 配置页面
+                'config.title': '游戏配置',
+                'config.subtitle': '根据您的硬件调整游戏设置，以获得最佳游戏体验。',
+                'config.graphics': '图形质量',
+                'config.graphicsScale': '低 中 高 超高',
+                'config.save': '保存配置',
+                'config.reset': '恢复默认',
+                
+                // 其他页面
+                'other.title': '其他功能',
+                'other.subtitle': '探索量子矩阵的更多功能和内容。',
+                'other.community': '玩家社区',
+                'other.communityDesc': '加入全球玩家社区，分享游戏体验，组队冒险。',
+                'other.support': '技术支持',
+                'other.supportDesc': '获取游戏帮助，报告问题，联系我们的客服团队。',
+                
+                // 页脚
+                'footer.about': '量子矩阵',
+                'footer.slogan': '引领未来的游戏体验，创造无限可能的虚拟世界。',
+                'footer.links': '快速链接',
+                'footer.contact': '联系我们',
+                'footer.email': '邮箱: support@quantummatrix.com',
+                'footer.address': '地址: 上海市浦东新区科技园',
+                'footer.copyright': '© 2023 量子矩阵游戏公司 版权所有 | 沪ICP备12345678号',
+                
+                // 通知消息
+                'notification.selectPlatform': '请先选择平台！',
+                'notification.downloadConfirm': '即将下载 {platform} 版本 (30.2 GB)\n\n下载需要较长时间，是否继续？'
+            },
+            en: {
+                // 导航
+                'logo': 'Quantum Matrix',
+                'nav.home': 'Home',
+                'nav.download': 'Download',
+                'nav.config': 'Configuration',
+                'nav.other': 'More',
+                
+                // 首页
+                'home.title': 'Enter Quantum Matrix',
+                'home.subtitle': 'Experience an unprecedented immersive gaming world, explore unknown virtual universes, and challenge extreme operational experiences.',
+                'home.playNow': 'Play Now',
+                'home.learnMore': 'Learn More',
+                'home.download': 'Download Game',
+                'home.feature1.title': 'Immersive VR Experience',
+                'home.feature1.desc': 'Supports all VR device series, providing an immersive virtual reality gaming experience with realistic physical interaction.',
+                'home.feature2.title': 'Intelligent AI Enemies',
+                'home.feature2.desc': 'Using advanced neural network algorithms, AI enemies learn player tactics and adjust strategies, making each game a new challenge.',
+                'home.feature3.title': 'Open World',
+                'home.feature3.desc': 'Explore over 100 square kilometers of seamless open world, with secrets and challenges hidden in every corner.',
+                
+                // 下载页面
+                'download.title': 'Download Game',
+                'download.subtitle': 'Select the version suitable for your device to download and begin your Quantum Matrix adventure.',
+                'download.selectPlatform': 'Select Platform',
+                'download.windows': 'Version 2.1.4 | Size 30.2 GB',
+                'download.mac': 'Version 2.1.3 | Size 28.5 GB',
+                'download.linux': 'Version 2.1.2 | Size 29.1 GB',
+                'download.button': 'Start Download',
+                'download.requirements': 'System Requirements',
+                'download.minimum': 'Minimum',
+                'download.minOS': 'OS: Windows 10 64-bit',
+                'download.minCPU': 'Processor: Intel i5-6600K / AMD Ryzen 5 1400',
+                'download.minRAM': 'Memory: 8 GB RAM',
+                'download.recommended': 'Recommended',
+                'download.recOS': 'OS: Windows 11 64-bit',
+                'download.recCPU': 'Processor: Intel i7-10700K / AMD Ryzen 7 3700X',
+                'download.recRAM': 'Memory: 16 GB RAM',
+                
+                // 配置页面
+                'config.title': 'Game Configuration',
+                'config.subtitle': 'Adjust game settings according to your hardware for the best gaming experience.',
+                'config.graphics': 'Graphics Quality',
+                'config.graphicsScale': 'Low Medium High Ultra',
+                'config.save': 'Save Configuration',
+                'config.reset': 'Reset to Default',
+                
+                // 其他页面
+                'other.title': 'Other Features',
+                'other.subtitle': 'Explore more features and content of Quantum Matrix.',
+                'other.community': 'Player Community',
+                'other.communityDesc': 'Join the global player community, share gaming experiences, and team up for adventures.',
+                'other.support': 'Technical Support',
+                'other.supportDesc': 'Get game help, report issues, and contact our customer service team.',
+                
+                // 页脚
+                'footer.about': 'Quantum Matrix',
+                'footer.slogan': 'Leading the future of gaming experiences, creating virtual worlds with infinite possibilities.',
+                'footer.links': 'Quick Links',
+                'footer.contact': 'Contact Us',
+                'footer.email': 'Email: support@quantummatrix.com',
+                'footer.address': 'Address: Technology Park, Pudong New Area, Shanghai',
+                'footer.copyright': '© 2023 Quantum Matrix Gaming Company All Rights Reserved | Shanghai ICP No. 12345678',
+                
+                // 通知消息
+                'notification.selectPlatform': 'Please select a platform first!',
+                'notification.downloadConfirm': 'About to download {platform} version (30.2 GB)\n\nDownload will take some time. Continue?'
+            }
+        };
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 创建粒子背景
+            createParticles();
+            
+            // 初始化语言
+            initLanguage();
+            
+            // 语言切换功能
+            document.getElementById('langCn').addEventListener('click', function() {
+                switchLanguage('cn');
+            });
+            
+            document.getElementById('langEn').addEventListener('click', function() {
+                switchLanguage('en');
+            });
+            
+            // 导航功能
+            const navLinks = document.querySelectorAll('nav a');
+            const pages = document.querySelectorAll('.page');
+            const menuToggle = document.getElementById('menuToggle');
+            const mainNav = document.getElementById('mainNav');
+            
+            // 页面切换
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    // 更新活动导航
+                    navLinks.forEach(nav => nav.classList.remove('active-nav'));
+                    this.classList.add('active-nav');
+                    
+                    // 显示目标页面
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                        if(page.id === targetPage) {
+                            page.classList.add('active');
+                        }
+                    });
+                    
+                    // 移动端菜单关闭
+                    if(window.innerWidth <= 768) {
+                        mainNav.classList.remove('active');
+                    }
+                });
+            });
+            
+            // 移动端菜单切换
+            menuToggle.addEventListener('click', function() {
+                mainNav.classList.toggle('active');
+            });
+            
+            // 首页按钮功能
+            const playNowBtn = document.getElementById('playNowBtn');
+            const learnMoreBtn = document.getElementById('learnMoreBtn');
+            
+            playNowBtn.addEventListener('click', function() {
+                // 切换到下载页面
+                document.querySelector('nav a[data-page="download"]').click();
+                showNotification(currentLanguage === 'cn' 
+                    ? '跳转到下载页面，请选择您的平台。'
+                    : 'Redirecting to download page, please select your platform.');
+            });
+            
+            learnMoreBtn.addEventListener('click', function() {
+                showNotification(currentLanguage === 'cn' 
+                    ? '查看更多关于量子矩阵的信息。'
+                    : 'View more information about Quantum Matrix.');
+            });
+            
+            // 下载页面功能
+            const downloadOptions = document.querySelectorAll('.download-option');
+            const startDownloadBtn = document.getElementById('startDownloadBtn');
+            let selectedPlatform = 'windows';
+            
+            downloadOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除之前的选择
+                    downloadOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // 标记当前选择
+                    this.classList.add('selected');
+                    selectedPlatform = this.getAttribute('data-platform');
+                    
+                    // 更新下载按钮文本
+                    const platformNames = {
+                        'windows': 'Windows',
+                        'mac': 'macOS',
+                        'linux': 'Linux'
+                    };
+                    
+                    const platformText = currentLanguage === 'cn' 
+                        ? `下载 ${platformNames[selectedPlatform]} 版本`
+                        : `Download ${platformNames[selectedPlatform]} Version`;
+                    
+                    startDownloadBtn.innerHTML = `<i class="fas fa-download"></i> ${platformText}`;
+                });
+            });
+            
+            // 默认选择Windows
+            document.querySelector('.download-option[data-platform="windows"]').classList.add('selected');
+            
+            // 下载按钮点击事件 - 跳转到下载页面
+            startDownloadBtn.addEventListener('click', function() {
+                // 检查是否选择了平台
+                if (!selectedPlatform) {
+                    showNotification(currentLanguage === 'cn' 
+                        ? '请先选择平台！'
+                        : 'Please select a platform first!', 'error');
+                    return;
+                }
+                
+                // 显示确认对话框
+                const platformNames = {
+                    'windows': 'Windows',
+                    'mac': 'macOS',
+                    'linux': 'Linux'
+                };
+                
+                const platformName = platformNames[selectedPlatform];
+                const confirmMessage = currentLanguage === 'cn'
+                    ? `即将下载 ${platformName} 版本 (30.2 GB)\n\n下载需要较长时间，是否继续？`
+                    : `About to download ${platformName} version (30.2 GB)\n\nDownload will take some time. Continue?`;
+                
+                if (confirm(confirmMessage)) {
+                    // 跳转到下载页面，传递平台参数
+                    window.location.href = `download.html?platform=${selectedPlatform}&size=30.2`;
+                }
+            });
+            
+            // 配置页面功能
+            const graphicsSlider = document.getElementById('graphicsSlider');
+            const graphicsValue = document.getElementById('graphicsValue');
+            const saveConfigBtn = document.getElementById('saveConfigBtn');
+            const resetConfigBtn = document.getElementById('resetConfigBtn');
+            
+            const qualityLevelsCn = ['低', '中', '高', '超高'];
+            const qualityLevelsEn = ['Low', 'Medium', 'High', 'Ultra'];
+            
+            // 更新图形质量显示
+            graphicsSlider.addEventListener('input', function() {
+                if(currentLanguage === 'cn') {
+                    graphicsValue.textContent = qualityLevelsCn[this.value];
+                } else {
+                    graphicsValue.textContent = qualityLevelsEn[this.value];
+                }
+            });
+            
+            // 保存配置
+            saveConfigBtn.addEventListener('click', function() {
+                const config = {
+                    graphics: currentLanguage === 'cn' ? qualityLevelsCn[graphicsSlider.value] : qualityLevelsEn[graphicsSlider.value]
+                };
+                
+                // 在实际应用中，这里会将配置保存到服务器或本地存储
+                localStorage.setItem('quantumMatrixConfig', JSON.stringify(config));
+                
+                showNotification(currentLanguage === 'cn' ? '游戏配置已保存！' : 'Game configuration saved!');
+            });
+            
+            // 重置配置
+            resetConfigBtn.addEventListener('click', function() {
+                graphicsSlider.value = 2;
+                graphicsValue.textContent = currentLanguage === 'cn' ? qualityLevelsCn[2] : qualityLevelsEn[2];
+                
+                showNotification(currentLanguage === 'cn' ? '配置已恢复为默认设置。' : 'Configuration restored to default settings.');
+            });
+        });
+        
+        // 初始化语言
+        function initLanguage() {
+            // 检查浏览器语言偏好
+            const browserLang = navigator.language || navigator.userLanguage;
+            if(browserLang.startsWith('zh')) {
+                currentLanguage = 'cn';
+            } else {
+                currentLanguage = 'en';
+            }
+            
+            // 更新语言按钮状态
+            updateLanguageButtons();
+            
+            // 应用初始语言
+            applyLanguage();
+        }
+        
+        // 切换语言
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            updateLanguageButtons();
+            applyLanguage();
+            
+            // 更新图形质量显示
+            const graphicsSlider = document.getElementById('graphicsSlider');
+            const graphicsValue = document.getElementById('graphicsValue');
+            const qualityLevelsCn = ['低', '中', '高', '超高'];
+            const qualityLevelsEn = ['Low', 'Medium', 'High', 'Ultra'];
+            
+            if(currentLanguage === 'cn') {
+                graphicsValue.textContent = qualityLevelsCn[graphicsSlider.value];
+            } else {
+                graphicsValue.textContent = qualityLevelsEn[graphicsSlider.value];
+            }
+        }
+        
+        // 更新语言按钮状态
+        function updateLanguageButtons() {
+            document.getElementById('langCn').classList.toggle('active', currentLanguage === 'cn');
+            document.getElementById('langEn').classList.toggle('active', currentLanguage === 'en');
+        }
+        
+        // 应用语言翻译
+        function applyLanguage() {
+            // 获取所有需要翻译的元素
+            const elements = document.querySelectorAll('[data-i18n]');
+            
+            elements.forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if(translations[currentLanguage] && translations[currentLanguage][key]) {
+                    element.textContent = translations[currentLanguage][key];
+                }
+            });
+        }
+        
+        // 创建粒子背景
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            const particleCount = 50;
+            
+            for(let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // 随机位置
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // 随机大小
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // 随机透明度
+                particle.style.opacity = Math.random() * 0.5 + 0.2;
+                
+                // 随机动画
+                const duration = Math.random() * 20 + 10;
+                particle.style.animation = `float ${duration}s infinite linear`;
+                
+                // 添加浮动动画
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes float {
+                        0% { transform: translate(0, 0) rotate(0deg); }
+                        100% { transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px) rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            // 如果消息包含中英双语，根据当前语言选择
+            let displayMessage = message;
+            if(message.includes('|')) {
+                const parts = message.split('|');
+                displayMessage = currentLanguage === 'cn' ? parts[0].trim() : parts[1].trim();
+            }
+            
+            notificationMessage.textContent = displayMessage;
+            
+            // 根据类型设置颜色
+            if(type === 'error') {
+                notification.style.borderLeftColor = '#ff3333';
+            } else {
+                notification.style.borderLeftColor = 'var(--primary-color)';
+            }
+            
+            notification.classList.add('show');
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
